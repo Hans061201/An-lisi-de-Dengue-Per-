@@ -14,7 +14,7 @@ def out(n,h,rows):
     with open(O/n,'w',encoding='utf-8-sig',newline='') as f: w=csv.writer(f); w.writerow(h); w.writerows(rows)
     print(f'     {n}: {len(rows)} filas')
 def tab(n): return {l.split('|')[0]:list(map(int,l.split('|')[1].split())) for l in (F/n).read_text(encoding='utf-8').strip().split('\n')}
-ok('semana 47-2026 termina 28-nov',ini(2026,47)+dt.timedelta(6),dt.date(2026,11,28))
+ok('SE18-2026 = 3 al 9 de mayo (boletín DIRIS Lima Centro)',(ini(2026,18),ini(2026,18)+dt.timedelta(6)),(dt.date(2026,5,3),dt.date(2026,5,9)))
 def grupo(e,t):
     e=int(e) if t=='A' else 0
     return '1. Niño (0-11)' if e<12 else '2. Adolescente (12-17)' if e<18 else '3. Joven (18-29)' if e<30 else '4. Adulto (30-59)' if e<60 else '5. Adulto mayor (60+)'
@@ -30,6 +30,7 @@ for r in csv.DictReader(open(F/'dengue_2000_2025_original.csv',encoding='utf-8',
     f=ini(a,s); det[f,a,s,u,GR[r['diagnostic']],r['sexo'],grupo(r['edad'],r['tipo_edad']),{'C':'Confirmado','P':'Probable'}[r['tipo_dx']]]+=1
     sem[u[:2],a,s]+=1; da[r['departamento'],a]+=1
 print('     edades > 110 años:',raro)
+ok('total nacional 2017-2019 vs SE49 p.19',[anio[a] for a in (2017,2018,2019)],[68290,4698,15287])
 an=tab('SE49_anual_2020-2025.txt')
 for i,a in enumerate(range(2020,2026)):
     dif={k:(da[k,a],v[i]) for k,v in an.items() if da[k,a]!=v[i]}
@@ -55,6 +56,14 @@ ok('defunciones 2026 por dep.',tuple(map(sum,zip(*rel.values()))),(222,49))
 out('resumen_2026_departamento.csv',['id_departamento','casos_oficial_SE49','defunciones_relacionadas','defunciones_en_investigacion'],[(COD[k],v[-1],*rel.get(k,(0,0))) for k,v in t.items()])
 mes=[(2,0),(7,0),(5,0),(7,0),(11,0),(5,0),(8,0),(14,0),(12,0),(33,1),(81,17),(37,31)]
 ok('defunciones 2026 por mes',tuple(map(sum,zip(*mes))),(222,49))
+# SE49 p.20: edad y sexo se publican por separado (sin cruce); % publicado como segundo control
+edad=[('1. Niño (0-11)',46,6,19.2),('2. Adolescente (12-17)',15,3,6.6),('3. Joven (18-29)',32,6,14.0),('4. Adulto (30-59)',52,11,23.2),('5. Adulto mayor (60+)',77,23,36.9)]
+sexo=[('F',131,30,59.4),('M',91,19,40.6)]
+for n,v in (('edad',edad),('sexo',sexo)):
+    ok(f'defunciones 2026 por {n}',(sum(x[1] for x in v),sum(x[2] for x in v)),(222,49))
+    ok(f'defunciones 2026 por {n}: % publicado',[round((x[1]+x[2])/271*100,1) for x in v],[x[3] for x in v])
+out('defunciones_2026_edad.csv',['grupo_edad','defunciones_relacionadas','defunciones_en_investigacion'],[x[:3] for x in edad])
+out('defunciones_2026_sexo.csv',['sexo','defunciones_relacionadas','defunciones_en_investigacion'],[x[:3] for x in sexo])
 out('defunciones_2026_mes.csv',['mes_inicio','defunciones_relacionadas','defunciones_en_investigacion'],[(dt.date(2026,i+1,1),*m) for i,m in enumerate(mes)])
 out('resumen_nacional_anual.csv',['anio','casos_anio_completo','defunciones_anio_completo','casos_hasta_SE49','defunciones_hasta_SE49'],[(2020,47932,86,42796,78),(2021,44791,43,41634,40),(2022,63217,86,60344,82),(2023,256641,444,253202,440),(2024,271531,261,268542,255),(2025,35852,56,34527,53),(2026,'','',170988,271)])
 cl=[];K={}

@@ -31,3 +31,6 @@ Pedido expreso del usuario: lo que se extrae debe corresponder con lo que se sus
 
 ## Regenerar los datos
 `python -I -X utf8 scripts/construir.py` lee `fuentes/`, escribe `datos/` y se detiene si un control no cuadra.
+
+## Para continuar
+Leer `POWERBI.md` (estado, relaciones, medidas DAX y siguiente paso) y `METODOLOGIA.md` (procedimiento y límites).
